@@ -39,6 +39,7 @@ class RatingPage extends StatelessWidget {
               :final scores,
               :final mustBeStudent,
               :final mustBeFemale,
+              :final onlyTourists,
             ) =>
               NestedScrollView(
                 floatHeaderSlivers: true,
@@ -46,6 +47,13 @@ class RatingPage extends StatelessWidget {
                   CustomSliverAppBar(
                     text: 'Рейтинг',
                     actions: [
+                      if (userState is UserStateAuthorized && userState.activeUser.isTourist)
+                        IconButton(
+                          tooltip: 'Только туристы',
+                          onPressed: () => changeOnlyTourists(context, onlyTourists),
+                          icon: Icon(Icons.hiking,
+                            color: onlyTourists ? colorTheme.primary : colorTheme.unselected),
+                        ),
                       IconButton(
                         onPressed: () =>
                             changeMustBeStudent(context, mustBeStudent),
@@ -96,6 +104,12 @@ class RatingPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void changeOnlyTourists(BuildContext context, bool onlyTourists) {
+    BlocProvider.of<RatingBloc>(context)
+        .add(RatingEvent.setOnlyTourists(!onlyTourists));
+    _refreshIndicatorKey.currentState?.show();
   }
 
   void changeMustBeStudent(BuildContext context, bool mustBeStudent) {

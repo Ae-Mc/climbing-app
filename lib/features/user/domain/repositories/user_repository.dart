@@ -14,6 +14,7 @@ abstract class UserRepository {
   Future<Either<Failure, List<Route>>> getCurrentUserRoutes();
   Future<Either<Failure, List<User>>> getAllUsers();
   Future<Either<Failure, User>> getCurrentUser();
+  Future<Either<Failure, User>> setTouristStatus(bool isTourist);
   Future<Either<Either<Failure, SignInFailure>, void>> signIn(
     String usernameOrEmail,
     String password,

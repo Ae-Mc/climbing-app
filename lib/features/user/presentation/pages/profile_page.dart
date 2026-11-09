@@ -15,8 +15,44 @@ import 'package:logger/logger.dart';
 import 'package:single_result_bloc/single_result_bloc.dart';
 
 @RoutePage()
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  int _avatarTapCount = 0;
+
+  Future<void> _onAvatarTap(bool isTourist) async {
+    _avatarTapCount++;
+    if (_avatarTapCount < 5) return;
+    _avatarTapCount = 0;
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(isTourist ? 'Вы скалолаз который зачем-то 5 раз нажал на иконку, так еще и согласился быть туристом?' :
+        'Признать что вы никогда не достигните уровня лазанья настоящего скалолаза и стать туристом?'),
+        content: Text(isTourist
+            ? 'Ваши трассы и пролазы снова будут видны обычным пользователям.'
+            : 'Ваши трассы и пролазы будут видны только туристам. Вы сможете видеть все трассы и пролазы.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Подтвердить'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || approved != true) return;
+    context.read<UserBloc>().add(UserEvent.setTourist(!isTourist));
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +89,10 @@ class ProfilePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   Center(
-                    child: Container(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _onAvatarTap(activeUser.isTourist),
+                      child: Container(
                       width: 144,
                       height: 144,
                       decoration: ShapeDecoration(
@@ -66,6 +105,7 @@ class ProfilePage extends StatelessWidget {
                             const BorderRadius.all(Radius.circular(72)),
                         child: Assets.icons.climber.svg(fit: BoxFit.cover),
                       ),
+                    ),
                     ),
                   ),
                   const SizedBox(height: 16),

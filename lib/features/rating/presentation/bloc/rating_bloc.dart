@@ -16,7 +16,7 @@ class RatingBloc
   final RatingRepository repository;
 
   RatingBloc(this.repository)
-      : super(const RatingState.loaded([], false, false)) {
+      : super(const RatingState.loaded([], false, false, false)) {
     on<RatingEvent>((event, emit) async {
       switch (event) {
         case RatingEventRefresh():
@@ -24,11 +24,13 @@ class RatingBloc
           emit(RatingState.loading(
             previousState.mustBeStudent,
             previousState.mustBeFemale,
+            previousState.onlyTourists,
           ));
 
           return (await repository.getRating(
             previousState.mustBeStudent,
             previousState.mustBeFemale,
+            previousState.onlyTourists,
           ))
               .fold(
             (l) {
@@ -37,16 +39,20 @@ class RatingBloc
                 previousState is RatingStateLoaded ? previousState.scores : [],
                 previousState.mustBeStudent,
                 previousState.mustBeFemale,
+                previousState.onlyTourists,
               ));
             },
             (r) => emit(RatingState.loaded(
-                r, previousState.mustBeStudent, previousState.mustBeFemale)),
+                r, previousState.mustBeStudent, previousState.mustBeFemale, previousState.onlyTourists)),
           );
+        case RatingEventSetOnlyTourists(:final onlyTourists):
+          emit(RatingState.loading(state.mustBeStudent, state.mustBeFemale, onlyTourists));
+          add(const RatingEvent.refresh());
         case RatingEventSetMustBeStudent(:final mustBeStudent):
-          emit(RatingState.loading(mustBeStudent, state.mustBeFemale));
+          emit(RatingState.loading(mustBeStudent, state.mustBeFemale, state.onlyTourists));
           add(const RatingEvent.refresh());
         case RatingEventSetMustBeFemale(:final mustBeFemale):
-          emit(RatingState.loading(state.mustBeStudent, mustBeFemale));
+          emit(RatingState.loading(state.mustBeStudent, mustBeFemale, state.onlyTourists));
           add(const RatingEvent.refresh());
       }
     });

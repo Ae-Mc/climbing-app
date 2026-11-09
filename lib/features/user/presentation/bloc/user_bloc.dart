@@ -29,6 +29,14 @@ class UserBloc
 
   Future<void> handleEvent(UserEvent event, UserEmitter emit) async {
     switch (event) {
+      case UserEventSetTourist(:final isTourist):
+        final result = await repository.setTouristStatus(isTourist);
+
+        result.fold(
+          (failure) => addSingleResult(UserSingleResult.failure(failure)),
+          (_) => add(const UserEvent.fetch()),
+        );
+        break;
       case UserEventFetch():
         await fetchUserData(onFailure: (_) async => 0, emit: emit);
         break;

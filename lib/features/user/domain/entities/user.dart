@@ -15,6 +15,7 @@ sealed class User with _$User {
     required String username,
     required Sex sex,
     required bool isStudent,
+    @Default(false) bool isTourist,
     required bool isSuperuser,
   }) = _User;
 
