@@ -4,6 +4,8 @@ import 'package:climbing_app/app/theme/bloc/app_theme.dart';
 import 'package:climbing_app/core/widgets/ink_well_card.dart';
 import 'package:climbing_app/features/rating/domain/entities/score.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:climbing_app/features/rating/presentation/bloc/rating_bloc.dart';
 
 class ScoreCard extends StatelessWidget {
   final bool isHighlighted;
@@ -27,7 +29,15 @@ class ScoreCard extends StatelessWidget {
         colorTheme.secondaryVariant;
 
     return InkWellCard(
-      onTap: () => context.pushRoute(UserRatingRoute(score: score)),
+      onTap: () {
+        final filters = context.read<RatingBloc>().state;
+        context.pushRoute(userRatingLink(
+          score,
+          mustBeStudent: filters.mustBeStudent,
+          mustBeFemale: filters.mustBeFemale,
+          onlyTourists: filters.onlyTourists,
+        ));
+      },
       shapeModifier: isHighlighted
           ? (shape) {
               if (shape is OutlinedBorder) {

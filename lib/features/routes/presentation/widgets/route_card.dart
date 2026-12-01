@@ -77,6 +77,6 @@ class RouteCard extends StatelessWidget {
 
   void openDetailsPage(BuildContext context) {
     // ignore: avoid-ignoring-return-values
-    AutoRouter.of(context).push(RouteDetailsRoute(route: route));
+    AutoRouter.of(context).push(routeDetailsLink(route));
   }
 }

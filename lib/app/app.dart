@@ -16,7 +16,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:climbing_app/features/routes/presentation/bloc/routes_bloc.dart';
-import 'package:logger/logger.dart';
 import 'package:toastification/toastification.dart';
 
 class SplashRouterDelegate extends RouterDelegate<Object> with ChangeNotifier {
@@ -79,8 +78,8 @@ class App extends StatelessWidget {
                             deepLink.matches.map((e) => e.name);
                         if (matchedRoutes.contains(ForgotPasswordRoute.name)) {
                           return DeepLink([
-                            const RoutesRoute(),
-                            SignInRoute(onSuccessSignIn: () => {}),
+                            const RootRoute(),
+                            SignInRoute(),
                             const ForgotPasswordRoute()
                           ]);
                         }
@@ -88,7 +87,6 @@ class App extends StatelessWidget {
                         if (matchedRoutes.contains(ResetPasswordRoute.name)) {
                           final match = deepLink.matches.firstWhere((element) =>
                               element.name == ResetPasswordRoute.name);
-                          GetIt.I<Logger>().d(match);
                           late final String? token;
                           try {
                             token = match.params.getString("token", "");
@@ -96,14 +94,25 @@ class App extends StatelessWidget {
                             token = null;
                           }
                           return DeepLink([
-                            const RoutesRoute(),
-                            SignInRoute(onSuccessSignIn: () => {}),
+                            const RootRoute(),
+                            SignInRoute(),
                             ResetPasswordRoute(token: token),
+                          ]);
+                        }
+                        if (deepLink.initial &&
+                            !matchedRoutes.contains(RootRoute.name)) {
+                          return DeepLink([
+                            const RootRoute(),
+                            if (matchedRoutes.contains(RouteImagesRoute.name) &&
+                                !matchedRoutes.contains(RouteDetailsRoute.name))
+                              PageRouteInfo(RouteDetailsRoute.name,
+                                  rawPathParams: deepLink.matches.last.params.rawMap),
+                            ...deepLink.matches.map(PageRouteInfo.fromMatch),
                           ]);
                         }
                         return deepLink;
                       }
-                      return DeepLink.single(const RoutesRoute());
+                      return DeepLink.defaultPath;
                     },
                   );
                 case _:
@@ -126,6 +135,7 @@ class App extends StatelessWidget {
                       routerConfig == null ? SplashRouterDelegate() : null,
                   builder: (context, child) => routerConfig == null
                       ? Navigator(
+                          initialRoute: '/',
                           onGenerateRoute: (settings) =>
                               MaterialPageRoute<void>(
                             builder: (context) => child ?? const Box(),

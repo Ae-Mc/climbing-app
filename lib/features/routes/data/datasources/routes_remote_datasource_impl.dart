@@ -77,6 +77,9 @@ class RoutesRemoteDatasourceImpl implements RoutesRemoteDatasource {
 @injectable
 @RestApi(baseUrl: '$apiHostUrl/api/v1/')
 abstract class RoutesApi {
+  @GET('/routes/{id}')
+  Future<Route> routeById(@Path() String id);
+
   @GET('/routes')
   Future<List<Route>> routes(@Query("archived") bool? archived);
 

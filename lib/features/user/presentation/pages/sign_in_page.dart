@@ -21,9 +21,9 @@ import 'package:single_result_bloc/single_result_bloc.dart';
 class SignInPage extends StatelessWidget {
   final usernameOrEmailController = TextEditingController();
   final passwordController = TextEditingController();
-  final void Function() onSuccessSignIn;
+  final VoidCallback? onSuccessSignIn;
 
-  SignInPage({super.key, required this.onSuccessSignIn});
+  SignInPage({super.key, this.onSuccessSignIn});
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +141,7 @@ class SignInPage extends StatelessWidget {
         });
       case UserSingleResultSignIn():
         TextInput.finishAutofillContext();
-        onSuccessSignIn();
+        onSuccessSignIn?.call();
         AutoRouter.of(context).maybePop();
       case _:
     }

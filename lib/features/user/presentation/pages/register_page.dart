@@ -22,11 +22,11 @@ import 'package:single_result_bloc/single_result_bloc.dart';
 
 @RoutePage()
 class RegisterPage extends StatefulWidget {
-  final void Function() onSuccessRegister;
+  final VoidCallback? onSuccessRegister;
   final PageRouteInfo? nextRoute;
 
   const RegisterPage(
-      {super.key, required this.onSuccessRegister, this.nextRoute});
+      {super.key, this.onSuccessRegister, this.nextRoute});
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -218,7 +218,7 @@ class _RegisterPageState extends State<RegisterPage> {
         customToast.showTextFailureToast(failureToText(failure));
       case UserSingleResultRegisterSucceed():
         TextInput.finishAutofillContext();
-        widget.onSuccessRegister();
+        widget.onSuccessRegister?.call();
         // ignore: avoid-ignoring-return-values
         AutoRouter.of(context).maybePop();
       case UserSingleResultRegisterFailure(:final registerFailure):

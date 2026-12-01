@@ -77,8 +77,7 @@ class _RouteDetailsPageState extends State<RouteDetailsPage> {
                                           padding: Pad.zero,
                                           onPressed: () =>
                                               AutoRouter.of(context).push(
-                                                  UpdateRouteRoute(
-                                                      route: widget.route)),
+                                                    updateRouteLink(widget.route)),
                                           icon: const Icon(
                                             Icons.edit_rounded,
                                           ),
@@ -109,9 +108,7 @@ class _RouteDetailsPageState extends State<RouteDetailsPage> {
                                     ),
                                     onTap: () =>
                                         AutoRouter.of(context).navigate(
-                                      RouteImagesRoute(
-                                        images: widget.route.images,
-                                      ),
+                                      routeImagesLink(widget.route),
                                     ),
                                     child: RouteDetailsCarouselImage(
                                       imageUrl: widget
@@ -210,7 +207,7 @@ class _RouteDetailsPageState extends State<RouteDetailsPage> {
                     padding: const Pad(top: 16, bottom: 32),
                     child: ElevatedButton(
                       onPressed: () => AutoRouter.of(context)
-                          .push(AddAscentRoute(route: widget.route)),
+                          .push(addAscentLink(widget.route)),
                       child: const Text('Я пролез трассу'),
                     ),
                   ),

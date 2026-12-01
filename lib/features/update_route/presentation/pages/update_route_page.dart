@@ -231,7 +231,7 @@ class _UpdateRoutePageState extends State<UpdateRoutePage> {
                         (r) {
                           refreshAndPop(context);
                           AutoRouter.of(context)
-                              .push(RouteDetailsRoute(route: r));
+                              .push(routeDetailsLink(r));
                         },
                       ),
                     ),

@@ -27,7 +27,7 @@ class AscentCard extends StatelessWidget {
 
     return InkWellCard(
       shapeModifier: (_) => highlightColor == null ? null : shape,
-      onTap: () => context.pushRoute(RouteDetailsRoute(route: ascent.route)),
+      onTap: () => context.pushRoute(routeDetailsLink(ascent.route)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.max,

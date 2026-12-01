@@ -2,6 +2,13 @@
 
 A new Flutter project.
 
+## Карта исходников веб-загрузчика
+
+При обновлении Flutter SDK скопируйте
+`bin/cache/flutter_web_sdk/flutter_js/flutter.js.map` из нового SDK в
+`web/flutter.js.map`. Команда `flutter build web` включит эту карту в
+`build/web` рядом с `flutter_bootstrap.js`. Публикуйте оба файла из одной сборки.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
