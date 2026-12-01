@@ -14,6 +14,7 @@ import 'package:climbing_app/core/widgets/styled_password_field.dart';
 import 'package:climbing_app/core/widgets/styled_text_field.dart';
 import 'package:climbing_app/generated/assets.gen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
@@ -58,7 +59,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: SingleChildScrollView(
                       child: Padding(
                         padding: const Pad(all: 16),
-                        child: Form(
+                        child: AutofillGroup(
+                          onDisposeAction: AutofillContextAction.cancel,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -79,35 +81,41 @@ class _RegisterPageState extends State<RegisterPage> {
                               const SizedBox(height: 16),
                               StyledTextField(
                                 controller: emailController,
+                                autofillHints: const [AutofillHints.email],
                                 hintText: 'Email',
                                 keyboardType: TextInputType.emailAddress,
                               ),
                               const SizedBox(height: 16),
                               StyledTextField(
                                 controller: usernameController,
+                                autofillHints: const [AutofillHints.newUsername],
                                 hintText: 'Имя пользователя',
                                 keyboardType: TextInputType.emailAddress,
                               ),
                               const SizedBox(height: 16),
                               StyledTextField(
                                 controller: firstNameController,
+                                autofillHints: const [AutofillHints.givenName],
                                 hintText: 'Имя',
-                                keyboardType: TextInputType.emailAddress,
+                                keyboardType: TextInputType.name,
                               ),
                               const SizedBox(height: 16),
                               StyledTextField(
                                 controller: lastNameController,
+                                autofillHints: const [AutofillHints.familyName],
                                 hintText: 'Фамилия',
-                                keyboardType: TextInputType.emailAddress,
+                                keyboardType: TextInputType.name,
                               ),
                               const SizedBox(height: 16),
                               StyledPasswordField(
                                 controller: passwordController,
+                                autofillHints: const [AutofillHints.newPassword],
                                 hintText: 'Пароль',
                               ),
                               const SizedBox(height: 16),
                               StyledPasswordField(
                                 controller: passwordRepeatController,
+                                autofillHints: const [AutofillHints.newPassword],
                                 hintText: 'Повтор пароля',
                               ),
                               const SizedBox(height: 16),
@@ -209,6 +217,7 @@ class _RegisterPageState extends State<RegisterPage> {
       case UserSingleResultFailure(:final failure):
         customToast.showTextFailureToast(failureToText(failure));
       case UserSingleResultRegisterSucceed():
+        TextInput.finishAutofillContext();
         widget.onSuccessRegister();
         // ignore: avoid-ignoring-return-values
         AutoRouter.of(context).maybePop();

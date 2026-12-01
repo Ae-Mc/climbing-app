@@ -3,6 +3,7 @@ import 'package:climbing_app/app/theme/bloc/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class StyledTextField extends StatelessWidget {
+  final Iterable<String> autofillHints;
   final TextEditingController? controller;
   final String? errorText;
   final String hintText;
@@ -19,6 +20,7 @@ class StyledTextField extends StatelessWidget {
   const StyledTextField({
     super.key,
     required this.hintText,
+    this.autofillHints = const [],
     this.controller,
     this.errorText,
     this.inputAction = TextInputAction.next,
@@ -55,6 +57,7 @@ class StyledTextField extends StatelessWidget {
     );
 
     return TextField(
+      autofillHints: autofillHints,
       controller: controller,
       decoration: InputDecoration(
         enabledBorder: border,

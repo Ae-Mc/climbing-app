@@ -13,6 +13,7 @@ import 'package:climbing_app/core/widgets/styled_password_field.dart';
 import 'package:climbing_app/core/widgets/styled_text_field.dart';
 import 'package:climbing_app/generated/assets.gen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:single_result_bloc/single_result_bloc.dart';
 
@@ -34,88 +35,90 @@ class SignInPage extends StatelessWidget {
             child: switch (state) {
               UserStateInitializationFailure() => const UnexpectedBehavior(),
               _ => SizedBox.expand(
-                  child: Stack(
-                    children: [
-                      Center(
-                        child: SingleChildScrollView(
-                          child: Padding(
-                            padding: const Pad(all: 16),
-                            child: Form(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Assets.icons.logo.svg(
-                                    colorFilter: ColorFilter.mode(
-                                      AppTheme.of(context).colorTheme.secondary,
-                                      BlendMode.srcIn,
-                                    ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const Pad(all: 16),
+                          child: AutofillGroup(
+                            onDisposeAction: AutofillContextAction.cancel,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Assets.icons.logo.svg(
+                                  colorFilter: ColorFilter.mode(
+                                    AppTheme.of(context).colorTheme.secondary,
+                                    BlendMode.srcIn,
                                   ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'Вход',
-                                    style: AppTheme.of(context).textTheme.title,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  StyledTextField(
-                                    controller: usernameOrEmailController,
-                                    hintText: 'Имя пользователя или email',
-                                    keyboardType: TextInputType.emailAddress,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  StyledPasswordField(
-                                    controller: passwordController,
-                                    hintText: 'Пароль',
-                                  ),
-                                  const SizedBox(height: 16),
-                                  SubmitButton(
-                                    isLoaded: state is! UserStateLoading,
-                                    onPressed: () =>
-                                        BlocProvider.of<UserBloc>(context).add(
-                                      UserEvent.signIn(
-                                        usernameOrEmailController.text,
-                                        passwordController.text,
-                                      ),
-                                    ),
-                                    text: 'Войти',
-                                  ),
-                                  const SizedBox(height: 8),
-                                  TextButton(
-                                    onPressed: () =>
-                                        AutoRouter.of(context).replace(
-                                      RegisterRoute(
-                                        onSuccessRegister: () => {},
-                                        nextRoute: SignInRoute(
-                                          onSuccessSignIn: onSuccessSignIn,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Вход',
+                                  style: AppTheme.of(context).textTheme.title,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                StyledTextField(
+                                  controller: usernameOrEmailController,
+                                  autofillHints: const [AutofillHints.username],
+                                  hintText: 'Имя пользователя или email',
+                                  keyboardType: TextInputType.emailAddress,
+                                ),
+                                const SizedBox(height: 16),
+                                StyledPasswordField(
+                                  controller: passwordController,
+                                  autofillHints: const [AutofillHints.password],
+                                  hintText: 'Пароль',
+                                ),
+                                const SizedBox(height: 16),
+                                SubmitButton(
+                                  isLoaded: state is! UserStateLoading,
+                                  onPressed: () =>
+                                      BlocProvider.of<UserBloc>(context).add(
+                                        UserEvent.signIn(
+                                          usernameOrEmailController.text,
+                                          passwordController.text,
                                         ),
                                       ),
-                                    ),
-                                    child: const Text("Регистрация"),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  TextButton(
-                                    onPressed: () =>
-                                        AutoRouter.of(context).push(
-                                      const ForgotPasswordRoute(),
-                                    ),
-                                    child: const Text("Сброс пароля"),
-                                  ),
-                                ],
-                              ),
+                                  text: 'Войти',
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: () =>
+                                      AutoRouter.of(context).replace(
+                                        RegisterRoute(
+                                          onSuccessRegister: () => {},
+                                          nextRoute: SignInRoute(
+                                            onSuccessSignIn: onSuccessSignIn,
+                                          ),
+                                        ),
+                                      ),
+                                  child: const Text("Регистрация"),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: () => AutoRouter.of(
+                                    context,
+                                  ).push(const ForgotPasswordRoute()),
+                                  child: const Text("Сброс пароля"),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                      const Positioned(
-                        top: 16,
-                        left: 16,
-                        child: CustomBackButton(),
-                      ),
-                    ],
-                  ),
-                )
+                    ),
+                    const Positioned(
+                      top: 16,
+                      left: 16,
+                      child: CustomBackButton(),
+                    ),
+                  ],
+                ),
+              ),
             },
           ),
         );
@@ -137,6 +140,7 @@ class SignInPage extends StatelessWidget {
           SignInFailureValidationError(:final text) => text,
         });
       case UserSingleResultSignIn():
+        TextInput.finishAutofillContext();
         onSuccessSignIn();
         AutoRouter.of(context).maybePop();
       case _:
