@@ -2,6 +2,7 @@ part of 'user_bloc.dart';
 
 @freezed
 sealed class UserEvent with _$UserEvent {
+  const factory UserEvent.setTourist(bool isTourist) = UserEventSetTourist;
   const factory UserEvent.fetch() = UserEventFetch;
   const factory UserEvent.initialize() = UserEventInit;
   const factory UserEvent.signIn(String usernameOrEmail, String password) =

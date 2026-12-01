@@ -76,6 +76,25 @@ class UserRepositoryImpl implements UserRepository {
     }
   }
 
+
+  @override
+  Future<Either<Failure, User>> setTouristStatus(bool isTourist) async {
+    assert(isAuthenticated);
+
+    try {
+      return Right(
+        await remoteDatasource.setTouristStatus(isTourist),
+      );
+    } on DioException catch (error) {
+      return Left(
+        handleDioException(error).fold(
+          (failure) => failure,
+          (_) => const UnknownFailure(),
+        ),
+      );
+    }
+  }
+
   @override
   bool get isAuthenticated => accessToken != null;
 

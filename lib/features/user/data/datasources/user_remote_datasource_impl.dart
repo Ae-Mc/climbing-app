@@ -25,6 +25,9 @@ class UserRemoteDatasourceImpl implements UserRemoteDatasource {
   Future<User> getCurrentUser() => authApi.getCurrentUser();
 
   @override
+  Future<User> setTouristStatus(bool isTourist) => authApi.setTouristStatus(isTourist);
+
+  @override
   Future<List<Route>> getCurrentUserRoutes() => authApi.getCurrentUserRoutes();
 
   @override
@@ -67,6 +70,9 @@ abstract class AuthApi {
 
   @GET("users/me")
   Future<User> getCurrentUser();
+
+  @PUT("users/me/tourist")
+  Future<User> setTouristStatus(@Query("is_tourist") bool isTourist);
 
   @GET("users/me/routes")
   Future<List<Route>> getCurrentUserRoutes();

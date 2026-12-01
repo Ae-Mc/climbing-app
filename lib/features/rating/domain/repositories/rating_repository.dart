@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 
 abstract class RatingRepository {
   Future<Either<Failure, List<Score>>> getRating(
-      bool mustBeStudent, bool mustBeFemale);
+      bool mustBeStudent, bool mustBeFemale, bool onlyTourists);
 
   Future<List<AscentReadRating>> getUserRatingAscents(String userId);
 }

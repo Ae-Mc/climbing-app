@@ -8,6 +8,7 @@ import 'package:climbing_app/features/user/domain/entities/user_create.dart';
 abstract class UserRemoteDatasource {
   Future<List<User>> getAllUsers();
   Future<User> getCurrentUser();
+  Future<User> setTouristStatus(bool isTourist);
   Future<List<Ascent>> getCurrentUserAscents();
   Future<List<Route>> getCurrentUserRoutes();
   Future<void> removeAscent(String id);

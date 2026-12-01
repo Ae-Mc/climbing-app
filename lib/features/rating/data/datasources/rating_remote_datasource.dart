@@ -13,8 +13,8 @@ class RatingRemoteDatasource {
 
   RatingRemoteDatasource(this.api);
 
-  Future<List<Score>> getRating(bool mustBeStudent, bool mustBeFemale) => api
-      .getRating(mustBeStudent ? true : null, mustBeFemale ? "female" : null);
+  Future<List<Score>> getRating(bool mustBeStudent, bool mustBeFemale, bool onlyTourists) => api
+      .getRating(mustBeStudent ? true : null, mustBeFemale ? "female" : null, onlyTourists);
 
   Future<List<AscentReadRating>> getUserRatingAscents(String userId) =>
       api.getUserRatingAscents(userId);
@@ -28,7 +28,7 @@ abstract class RatingApi {
 
   @GET('/rating')
   Future<List<Score>> getRating(
-      [@Query("is_student") bool? isStudent, @Query("sex") String? sex]);
+      [@Query("is_student") bool? isStudent, @Query("sex") String? sex, @Query("only_tourists") bool? onlyTourists]);
 
   @GET('/rating/user/{user_id}/ascents')
   Future<List<AscentReadRating>> getUserRatingAscents(
