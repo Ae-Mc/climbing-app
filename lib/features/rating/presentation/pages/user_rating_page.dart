@@ -165,7 +165,7 @@ class _UserRatingPageState extends ConsumerState<UserRatingPage> {
                     [const Center(child: CircularProgressIndicator())],
               ),
               if (widget.score.ascents.isEmpty &&
-                  ascents.valueOrNull?.isEmpty == true)
+                  ascents.value?.isEmpty == true)
                 Text(
                   "Этот пользователь пока не участвовал в спортивной деятельности секции",
                   style: textTheme.subtitle1,

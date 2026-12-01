@@ -6,5 +6,5 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'user_rating.g.dart';
 
 @riverpod
-Future<List<AscentReadRating>> userRating(UserRatingRef ref, String userId) =>
+Future<List<AscentReadRating>> userRating(Ref ref, String userId) =>
     GetIt.I<RatingRepository>().getUserRatingAscents(userId);
