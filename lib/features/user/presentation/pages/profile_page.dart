@@ -10,8 +10,6 @@ import 'package:climbing_app/features/user/presentation/bloc/user_bloc.dart';
 import 'package:climbing_app/generated/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
 import 'package:single_result_bloc/single_result_bloc.dart';
 
 @RoutePage()
@@ -32,11 +30,18 @@ class _ProfilePageState extends State<ProfilePage> {
     final approved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(isTourist ? 'Вы скалолаз который зачем-то 5 раз нажал на иконку, так еще и согласился быть туристом?' :
-        'Признать что вы никогда не достигните уровня лазанья настоящего скалолаза и стать туристом?'),
-        content: Text(isTourist
-            ? 'Ваши трассы и пролазы снова будут видны обычным пользователям.'
-            : 'Ваши трассы и пролазы будут видны только туристам. Вы сможете видеть все трассы и пролазы.'),
+        title: Text(
+          isTourist
+              ? 'Вы скалолаз который зачем-то 5 раз нажал на иконку, так еще и согласился быть туристом?'
+              : 'Признать что вы никогда не достигните уровня лазанья настоящего скалолаза и стать туристом?',
+          maxLines: 5,
+        ),
+        content: Text(
+          isTourist
+              ? 'Ваши трассы и пролазы снова будут видны обычным пользователям.'
+              : 'Ваши трассы и пролазы будут видны только туристам. Вы сможете видеть все трассы и пролазы.',
+          maxLines: 5,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -53,7 +58,6 @@ class _ProfilePageState extends State<ProfilePage> {
     context.read<UserBloc>().add(UserEvent.setTourist(!isTourist));
   }
 
-
   @override
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
@@ -63,36 +67,40 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       body: SafeArea(
         child: SingleResultBlocBuilder<UserBloc, UserState, UserSingleResult>(
-          onSingleResult: (context, singleResult) => switch (singleResult) {
-            UserSingleResultSuccess() => AutoRouter.of(context).popUntilRoot(),
-            UserSingleResultFailure(:final failure) =>
-              CustomToast(context).showTextFailureToast(failureToText(failure)),
-            _ => GetIt.I<Logger>().d('Unexpected error: $singleResult'),
+          onSingleResult: (context, singleResult) {
+            switch (singleResult) {
+              case UserSingleResultSignOut():
+                AutoRouter.of(context).popUntilRoot();
+              case UserSingleResultFailure(:final failure):
+                CustomToast(context).showTextFailureToast(failureToText(failure));
+              default:
+                break;
+            }
           },
           builder: (context, state) => switch (state) {
             UserStateAuthorized(:final activeUser) => ListView(
-                padding: const Pad(all: 16),
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const CustomBackButton(),
-                      Expanded(
-                        child: Text(
-                          'Профиль',
-                          style: textTheme.title,
-                          textAlign: TextAlign.center,
-                        ),
+              padding: const Pad(all: 16),
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const CustomBackButton(),
+                    Expanded(
+                      child: Text(
+                        'Профиль',
+                        style: textTheme.title,
+                        textAlign: TextAlign.center,
                       ),
-                      const SizedBox(width: 48),
-                    ],
-                  ),
-                  const SizedBox(height: 40),
-                  Center(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _onAvatarTap(activeUser.isTourist),
-                      child: Container(
+                    ),
+                    const SizedBox(width: 48),
+                  ],
+                ),
+                const SizedBox(height: 40),
+                Center(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _onAvatarTap(activeUser.isTourist),
+                    child: Container(
                       width: 144,
                       height: 144,
                       decoration: ShapeDecoration(
@@ -101,49 +109,48 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(72)),
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(72),
+                        ),
                         child: Assets.icons.climber.svg(fit: BoxFit.cover),
                       ),
                     ),
-                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '${activeUser.firstName} ${activeUser.lastName}',
-                    style: textTheme.subtitle1,
-                    textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '${activeUser.firstName} ${activeUser.lastName}',
+                  style: textTheme.subtitle1,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: cardBorderRadius,
                   ),
-                  const SizedBox(height: 16),
-                  Card(
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: cardBorderRadius,
-                    ),
-                    child: InkWell(
-                      onTap: () =>
-                          AutoRouter.of(context).push(const MyRoutesRoute()),
-                      borderRadius: cardBorderRadius,
-                      child: Padding(
-                        padding: const Pad(all: 24),
-                        child: Text(
-                          'Загруженные трассы',
-                          style: textTheme.title,
-                          textAlign: TextAlign.center,
-                        ),
+                  child: InkWell(
+                    onTap: () =>
+                        AutoRouter.of(context).push(const MyRoutesRoute()),
+                    borderRadius: cardBorderRadius,
+                    child: Padding(
+                      padding: const Pad(all: 24),
+                      child: Text(
+                        'Загруженные трассы',
+                        style: textTheme.title,
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: () => BlocProvider.of<UserBloc>(context)
-                        .add(const UserEvent.signOut()),
-                    child: const Text(
-                      'Выйти',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () => BlocProvider.of<UserBloc>(
+                    context,
+                  ).add(const UserEvent.signOut()),
+                  child: const Text('Выйти', textAlign: TextAlign.center),
+                ),
+              ],
+            ),
             _ => const Center(child: CustomProgressIndicator()),
           },
         ),

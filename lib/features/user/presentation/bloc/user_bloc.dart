@@ -86,16 +86,22 @@ class UserBloc
   Future<void> signIn(UserEventSignIn event, UserEmitter emit) async {
     emit(const UserState.loading());
 
-    await (await repository.signIn(event.usernameOrEmail, event.password))
-        .fold<Future<void>>(
+    await (await repository.signIn(
+      event.usernameOrEmail,
+      event.password,
+    )).fold<Future<void>>(
       (failure) async {
         emit(const UserState.notAuthorized());
-        addSingleResult(failure.fold(
-          (failure) => UserSingleResult.failure(failure),
-          (signInFailure) => UserSingleResult.signInFailure(signInFailure),
-        ));
+        addSingleResult(
+          failure.fold(
+            (failure) => UserSingleResult.failure(failure),
+            (signInFailure) => UserSingleResult.signInFailure(signInFailure),
+          ),
+        );
       },
       (_) => fetchUserData(
+        onSuccess: () =>
+            addSingleResult(const UserSingleResult.signInSucceed()),
         onFailure: (failure) async {
           emit(const UserState.notAuthorized());
           addSingleResult(UserSingleResult.failure(failure));
@@ -110,7 +116,7 @@ class UserBloc
       UserStateAuthorized(
         :final activeUser,
         :final allUsers,
-        :final userRoutes
+        :final userRoutes,
       ) =>
         UserState.authorized(
           activeUser: activeUser,
@@ -150,7 +156,9 @@ class UserBloc
   }
 
   Future<void> forgotPassword(
-      UserEventForgotPassword event, UserEmitter emit) async {
+    UserEventForgotPassword event,
+    UserEmitter emit,
+  ) async {
     emit(const UserState.loading());
     addSingleResult(
       (await repository.forgotPassword(event.email)).fold<UserSingleResult>(
@@ -162,11 +170,15 @@ class UserBloc
   }
 
   Future<void> resetPassword(
-      UserEventResetPassword event, UserEmitter emit) async {
+    UserEventResetPassword event,
+    UserEmitter emit,
+  ) async {
     emit(const UserState.loading());
     addSingleResult(
-      (await repository.resetPassword(event.token, event.password))
-          .fold<UserSingleResult>(
+      (await repository.resetPassword(
+        event.token,
+        event.password,
+      )).fold<UserSingleResult>(
         (failure) => failure.fold(
           (l) => UserSingleResult.failure(l),
           (r) => UserSingleResult.passwordResetFailure(r),
@@ -178,17 +190,19 @@ class UserBloc
   }
 
   Future<void> removeAscent(
-      UserEventRemoveAscent event, UserEmitter emit) async {
-    (await repository.removeAscent(event.id)).fold(
-      UserSingleResult.failure,
-      (r) {
-        addSingleResult(const UserSingleResult.success());
-        add(const UserEvent.fetch());
-      },
-    );
+    UserEventRemoveAscent event,
+    UserEmitter emit,
+  ) async {
+    (await repository.removeAscent(event.id)).fold(UserSingleResult.failure, (
+      r,
+    ) {
+      addSingleResult(const UserSingleResult.success());
+      add(const UserEvent.fetch());
+    });
   }
 
   Future<void> fetchUserData({
+    void Function()? onSuccess,
     required Future<void> Function(Failure failure) onFailure,
     required UserEmitter emit,
   }) async {
@@ -196,26 +210,25 @@ class UserBloc
     final currentUserFuture = repository.getCurrentUser();
     final currentUserRoutesFuture = repository.getCurrentUserRoutes();
 
-    await (await currentUserFuture).fold<Future<void>>(
-      onFailure,
-      (activeUser) async {
-        await (await allUsersFuture).fold<Future<void>>(
-          onFailure,
-          (allUsers) async {
-            await (await currentUserRoutesFuture).fold<Future<void>>(
-              onFailure,
-              (userRoutes) async {
-                emit(UserState.authorized(
-                  activeUser: activeUser,
-                  allUsers: allUsers,
-                  userRoutes: userRoutes,
-                ));
-                addSingleResult(const UserSingleResult.signInSucceed());
-              },
-            );
-          },
-        );
-      },
-    );
+    await (await currentUserFuture).fold<Future<void>>(onFailure, (
+      activeUser,
+    ) async {
+      await (await allUsersFuture).fold<Future<void>>(onFailure, (
+        allUsers,
+      ) async {
+        await (await currentUserRoutesFuture).fold<Future<void>>(onFailure, (
+          userRoutes,
+        ) async {
+          emit(
+            UserState.authorized(
+              activeUser: activeUser,
+              allUsers: allUsers,
+              userRoutes: userRoutes,
+            ),
+          );
+          onSuccess?.call();
+        });
+      });
+    });
   }
 }
